@@ -1,0 +1,42 @@
+services:
+  web:
+    build: .
+    container_name: fastapi_app
+    command: >
+      sh -c "uvicorn task_manager.app.main:app --host 0.0.0.0 --port 8000 --reload"
+    volumes:
+      - ./task_manager:/app/task_manager
+    env_file:
+      - .env
+    depends_on:
+      - db
+    ports:
+      - "8000:8000"
+
+  db:
+    image: postgres:15
+    container_name: postgres_db
+    restart: always
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+  test:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_USER: ${POSTGRES_USER}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      DB_HOST: ${DB_HOST}
+      DB_PORT: ${DB_PORT}
+      DB_NAME: ${POSTGRES_DB}
+    command: [ "pytest", "-v", "task_manager/tests" ]
+volumes:
+  pgdata:
