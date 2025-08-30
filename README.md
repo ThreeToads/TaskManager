@@ -22,7 +22,7 @@
 ## Клонирование проекта
 
 ```bash
-git clone 
+git clone https://github.com/ThreeToads/TaskManager/
 ```
 
 ## Создание .env
